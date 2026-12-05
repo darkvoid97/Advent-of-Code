@@ -1,38 +1,25 @@
-def press(button, screen):
-    if button[0] == '*':
-        return screen * int(button[1:])
-    if button[0] == '/':
-        return screen // int(button[1:])
-    value = str(screen)
+def press(button):
+    if button[0] == "*":
+        return lambda val: val * int(button[1:])
+    if button[0] == "/":
+        return lambda val: val // int(button[1:])
     if "->" in button:
-        return int(value.replace(*button.split("->")))
+        return lambda val: int(str(val).replace(*button.split("->")))
     if button == "oct":
-        return int(f"{screen:o}")
+        return lambda val: int(f"{val:o}")
     if button == "bksp":
-        return int(value[:-1] or 0)
-    return int(value+button)
+        return lambda val: int(str(val)[:-1] or 0)
+    return lambda val: int(f"{val}{button}")
 
-buttons = [b.strip("[]") for b in open("input.txt", "r").read().split()]
-exp = {0}
-front = {0}
+buttons = [press(b.strip("[]")) for b in open("input.txt", "r").read().split()]
+out = {0}
 for _ in range(3):
-    next = set()
-    for state in front:
-        for button in buttons:
-            if (res := press(button, state)) not in exp:
-                next.add(res)
-    exp |= next
-    front = next
-print(sum(exp))
+    out = {b(val) for b in buttons for val in out}
+print(sum(out))
 
 exp = {0}
 front = {0}
 while front:
-    next = set()
-    for state in front:
-        for button in buttons:
-            if (res := press(button, state)) <= 9999 and res not in exp:
-                exp.add(res)
-                next.add(res)
-    front = next
+    front = {res for b in buttons for val in front if (res := b(val)) <= 9999 and res not in exp}
+    exp |= front
 print(sum(exp))
