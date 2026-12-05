@@ -13,21 +13,26 @@ def press(button, screen):
     return int(value+button)
 
 buttons = [b.strip("[]") for b in open("input.txt", "r").read().split()]
-out = {0}
+exp = {0}
+front = {0}
 for _ in range(3):
-    for i in out.copy():
+    next = set()
+    for state in front:
         for button in buttons:
-            out.add(press(button, i))
-print(sum(out))
+            if (res := press(button, state)) not in exp:
+                next.add(res)
+    exp |= next
+    front = next
+print(sum(exp))
 
-out = {0}
-n_btn = 0
-while True:
-    if n_btn == len(out):
-        break
-    n_btn = len(out)
-    for i in out.copy():
+exp = {0}
+front = {0}
+while front:
+    next = set()
+    for state in front:
         for button in buttons:
-            if (res := press(button, i)) <= 9999:
-                out.add(res)
-print(sum(out))
+            if (res := press(button, state)) <= 9999 and res not in exp:
+                exp.add(res)
+                next.add(res)
+    front = next
+print(sum(exp))
